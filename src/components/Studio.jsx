@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { studioCopy, systems } from '../data/systems'
 
 function altOf(image, locale) {
@@ -23,15 +23,41 @@ function Frame({ image, route, caption, onOpen, zoom }) {
 }
 
 function Lightbox({ images, routes, index, setIndex, onClose, copy, locale }) {
+  const origin = useRef(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
+  const step = (direction) => {
+    setIndex((value) => (value + direction + images.length) % images.length)
+  }
+
   useEffect(() => {
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const onKey = (event) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') onCloseRef.current()
       if (event.key === 'ArrowRight') setIndex((value) => (value + 1) % images.length)
       if (event.key === 'ArrowLeft') setIndex((value) => (value - 1 + images.length) % images.length)
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [images.length, onClose, setIndex])
+    return () => {
+      document.body.style.overflow = previous
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [images.length, setIndex])
+
+  const onPointerDown = (event) => {
+    origin.current = { x: event.clientX, y: event.clientY }
+  }
+
+  const onPointerUp = (event) => {
+    if (!origin.current) return
+    const dx = event.clientX - origin.current.x
+    const dy = event.clientY - origin.current.y
+    origin.current = null
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return
+    step(dx < 0 ? 1 : -1)
+  }
 
   const image = images[index]
   return (
@@ -39,12 +65,19 @@ function Lightbox({ images, routes, index, setIndex, onClose, copy, locale }) {
       <div className="lightbox-bar">
         <p>{routes[index]}</p>
         <div>
-          <button type="button" onClick={() => setIndex((value) => (value - 1 + images.length) % images.length)}>← {copy.prev}</button>
-          <button type="button" onClick={() => setIndex((value) => (value + 1) % images.length)}>{copy.next} →</button>
+          <button type="button" onClick={() => step(-1)}>← {copy.prev}</button>
+          <button type="button" onClick={() => step(1)}>{copy.next} →</button>
           <button type="button" onClick={onClose}>{copy.close}</button>
         </div>
       </div>
-      <img src={image.src} alt={altOf(image, locale)} />
+      <img
+        className="lightbox-photo"
+        src={image.src}
+        alt={altOf(image, locale)}
+        draggable="false"
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+      />
       <p>{altOf(image, locale)}</p>
     </div>
   )
@@ -172,20 +205,16 @@ export function Studio({ project, t, locale }) {
       {tab === 'api' && (
         <div key="api" role="tabpanel" id={`panel-${project.id}-api`} className="panel api">
           <div className="api-layout">
-            <table>
-              <tbody>
-                {system.endpoints.map((item, index) => (
-                  <tr key={item.method + item.path}>
-                    <td>
-                      <button type="button" className={index === endpoint ? 'is-on' : ''} onClick={() => setEndpoint(index)}>
-                        <b className={`verb verb-${item.method.toLowerCase()}`}>{item.method}</b>
-                        <code>{item.path}</code>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ul className="endpoint-list">
+              {system.endpoints.map((item, index) => (
+                <li key={item.method + item.path}>
+                  <button type="button" className={index === endpoint ? 'is-on' : ''} onClick={() => setEndpoint(index)}>
+                    <b className={`verb verb-${item.method.toLowerCase()}`}>{item.method}</b>
+                    <code>{item.path}</code>
+                  </button>
+                </li>
+              ))}
+            </ul>
             <section className="card">
               <h2>{current.purpose}</h2>
               <p><span>{copy.auth}</span> {current.auth}</p>
@@ -217,16 +246,14 @@ export function Studio({ project, t, locale }) {
             <h2>{copy.written}</h2>
             <p>{system.tests.stack}</p>
           </section>
-          <table className="tests">
-            <tbody>
-              {system.tests.rows.map((item) => (
-                <tr key={item.file}>
-                  <th>{item.file}</th>
-                  <td>{item.check}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="tests">
+            {system.tests.rows.map((item) => (
+              <div key={item.file} className="test-row">
+                <p className="test-file">{item.file}</p>
+                <p>{item.check}</p>
+              </div>
+            ))}
+          </div>
           <section className="card">
             <p className="file">{system.tests.snippetFile}</p>
             <pre>{system.tests.snippet}</pre>

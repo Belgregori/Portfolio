@@ -11,12 +11,12 @@ export function ProjectList({ t, locale }) {
         {t.projects.map((project) => (
           <li key={project.id} className={`piece piece-${project.id}`}>
             <a href={`#${project.id}`}>
-              <img src={project.images[0].src} alt={caption(project.images[0], locale)} />
+              <img className="piece-media" src={project.images[0].src} alt={caption(project.images[0], locale)} />
               <span className="index">{project.index}</span>
-              <span>
+              <span className="piece-copy">
                 <strong>{project.name}</strong>
                 <em>{project.stack}</em>
-                <span>{project.line}</span>
+                <span className="piece-line">{project.line}</span>
               </span>
             </a>
           </li>
