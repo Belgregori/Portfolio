@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <script>
+      const locale = localStorage.getItem('rg-locale')
+      if (locale === 'en' || locale === 'es') document.documentElement.lang = locale
+    </script>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Portfolio de Romina Gregori, desarrolladora de software. Archivo de proyectos y procesos."
+    />
+    <meta name="author" content="Romina Gregori" />
+    <meta name="theme-color" content="#F4F1EA" />
+    <meta property="og:title" content="Romina Gregori — Backend junior" />
+    <meta
+      property="og:description"
+      content="Estudiante de Ingeniería en Sistemas de Información. Archivo de proyectos y procesos."
+    />
+    <meta property="og:type" content="website" />
+    <title>Romina Gregori / Dev</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
