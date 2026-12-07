@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Header } from './components/Header'
+import { Cover } from './components/Cover'
 import { Profile } from './components/Profile'
 import { Studio } from './components/Studio'
 import { ProjectList } from './components/ProjectList'
@@ -16,7 +17,14 @@ export default function App() {
   const [project, setProject] = useState(() => projectFromHash(t.projects))
 
   useEffect(() => {
-    const sync = () => setProject(projectFromHash(t.projects))
+    const sync = () => {
+      const next = projectFromHash(t.projects)
+      setProject(next)
+      if (!next && window.location.hash.length > 1) {
+        const id = window.location.hash.slice(1)
+        requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView())
+      }
+    }
     sync()
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
@@ -33,6 +41,7 @@ export default function App() {
           <Studio key={project.id} project={project} t={t} locale={locale} />
         ) : (
           <>
+            <Cover t={t} />
             <ProjectList t={t} locale={locale} />
             <Profile t={t} />
             <footer id="contacto" className="contact">

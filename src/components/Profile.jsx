@@ -1,6 +1,10 @@
 export function Profile({ t }) {
   return (
-    <section id="formacion" className="profile">
+    <section id="sobre" className="profile">
+      <div className="about-lead">
+        <h2>{t.aboutTitle}</h2>
+        <p>{t.about}</p>
+      </div>
       <div>
         <h2>{t.formationTitle}</h2>
         <ul>

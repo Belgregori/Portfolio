@@ -100,8 +100,13 @@ export function Studio({ project, t, locale }) {
         <p className="index">{project.index}</p>
         <h1>{project.name}</h1>
         <p className="stack">{project.stack}</p>
+        <ul className="beats">
+          <li><span>{t.roleLabel}</span> {project.role}</li>
+          <li><span>{t.challengeLabel}</span> {project.challenge}</li>
+          <li><span>{t.solutionLabel}</span> {project.solution}</li>
+        </ul>
         <p className="links">
-          <a href={project.repo} target="_blank" rel="noreferrer">{t.repo} ↗</a>
+          <a href={project.repo} target="_blank" rel="noreferrer">{t.code} ↗</a>
         </p>
       </header>
       <div className="tabs" role="tablist">
@@ -143,6 +148,14 @@ export function Studio({ project, t, locale }) {
             ))}
           </div>
           <h2 className="section-label">{copy.media}</h2>
+          {project.video && (
+            <figure className="frame video-frame">
+              <div className="frame-bar"><span /><span /><span /><em>{copy.video}</em></div>
+              <video controls preload="metadata" playsInline muted loop autoPlay poster={project.images[0].src}>
+                <source src={project.video} type="video/mp4" />
+              </video>
+            </figure>
+          )}
           <Frame
             image={project.images[0]}
             route={system.routes[0] || project.name}
@@ -162,14 +175,6 @@ export function Studio({ project, t, locale }) {
               />
             ))}
           </div>
-          {project.video && (
-            <figure className="frame video-frame">
-              <div className="frame-bar"><span /><span /><span /><em>{copy.video}</em></div>
-              <video controls preload="metadata" playsInline>
-                <source src={project.video} type="video/mp4" />
-              </video>
-            </figure>
-          )}
         </div>
       )}
 
